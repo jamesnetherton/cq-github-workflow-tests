@@ -283,7 +283,7 @@ describe("Camel Quarkus Issue Auto Labelling", () => {
   /**
    * jakarta label tests
    */
-  it("Applies an area/housekeeping label from issue title", () => {
+  it("Applies an area/jakarta label from issue title", () => {
     const expectedLabels = ['area/jakarta', 'jakarta'];
 
     assertIssueLabelsApplied({issueTitle: 'org.foo:foo not ready for jakarta 10', expectedIssueLabels: expectedLabels})

@@ -135,9 +135,33 @@ describe("Camel Quarkus Issue Auto Milestone Assignment", () => {
       expect(assigned(github, 2)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     });
 
+    it("Assigns issues referenced in the owner/repo#number form", () => {
+      const { github } = run({
+        commits: [{ sha: "sha1", message: "Fix an important issue\n\nFixes apache/camel-quarkus#1" }],
+      });
+
+      expect(assigned(github, 2)).toEqual([1]);
+    });
+
+    it("Assigns every issue referenced with a keyword on the same line", () => {
+      const { github } = run({
+        commits: [{ sha: "sha1", message: "Fixes #1, fixes #2 and closes https://github.com/apache/camel-quarkus/issues/3" }],
+      });
+
+      expect(assigned(github, 2)).toEqual([1, 2, 3]);
+    });
+
+    it("Ignores words that merely end with a closing keyword", () => {
+      const { github } = run({
+        commits: [{ sha: "sha1", message: "Apply hotfix #1, the prefix #2 and enclose #3" }],
+      });
+
+      expect(github.rest.issues.update).not.toHaveBeenCalled();
+    });
+
     it("Ignores references to issues of other repositories", () => {
       const { github } = run({
-        commits: [{ sha: "sha1", message: "Upgrade Quarkus\n\nFixes https://github.com/quarkusio/quarkus/issues/1" }],
+        commits: [{ sha: "sha1", message: "Upgrade Quarkus\n\nFixes https://github.com/quarkusio/quarkus/issues/1\nFixes quarkusio/quarkus#2" }],
       });
 
       expect(github.rest.issues.update).not.toHaveBeenCalled();
