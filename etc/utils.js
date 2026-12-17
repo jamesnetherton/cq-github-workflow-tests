@@ -16,14 +16,15 @@ function readWorkflowScriptAction({workflowFileName = "", jobId = "", replacemen
     workflow.jobs[jobId].steps.forEach(step => {
       if (step.uses && step.uses.startsWith("actions/github-script")) {
         // Clean up script so it can be used safely
-        let workflowScriptBody = step.with.script.replaceAll("await", "");
+        // The mocks are synchronous, so async helper functions must be too
+        let workflowScriptBody = step.with.script.replaceAll("await", "").replace(/\basync\s+/g, "");
         replacements.forEach(replacement => {
             workflowScriptBody = workflowScriptBody.replaceAll(replacement.pattern, replacement.replacement)
         });
 
         // Wrap the script within a function so we can pass mocks to it
         script = `
-          function runGitHubScriptAction(context, github) {
+          function runGitHubScriptAction(context, github, core) {
             ${workflowScriptBody}
           }
         `;
